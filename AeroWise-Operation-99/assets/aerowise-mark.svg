@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">AeroWise mark</title>
+  <desc id="desc">A glowing blue-green planet wrapped in an orbital arc.</desc>
+  <defs>
+    <radialGradient id="planet" cx="32%" cy="28%" r="76%">
+      <stop offset="0" stop-color="#8cf5e7"/>
+      <stop offset=".38" stop-color="#238b9b"/>
+      <stop offset="1" stop-color="#08152d"/>
+    </radialGradient>
+    <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#91f7ee"/>
+      <stop offset=".55" stop-color="#47d8ff"/>
+      <stop offset="1" stop-color="#9b8cff"/>
+    </linearGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="globe"><circle cx="64" cy="64" r="39"/></clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="45" fill="#50d9ff" opacity=".13" filter="url(#glow)"/>
+  <circle cx="64" cy="64" r="39" fill="url(#planet)" stroke="#8cecff" stroke-opacity=".72"/>
+  <g clip-path="url(#globe)" fill="none" stroke="#a5fff0" stroke-opacity=".42">
+    <path d="M20 58h88M23 75h82M29 43h70"/>
+    <ellipse cx="64" cy="64" rx="18" ry="39"/>
+    <ellipse cx="64" cy="64" rx="34" ry="39"/>
+    <path d="M36 49c11-10 17-7 22-13 5 8 12 9 13 17-6 8-12 6-18 13-7-3-12-7-17-17Zm25 16c8-4 16-3 22 2 5 8 1 13-5 17-8-1-16-9-17-19Z" fill="#8cf5e7" fill-opacity=".3" stroke="none"/>
+  </g>
+  <ellipse cx="64" cy="64" rx="56" ry="24" transform="rotate(-28 64 64)" fill="none" stroke="url(#orbit)" stroke-width="3.4" filter="url(#glow)"/>
+  <circle cx="113" cy="38" r="4" fill="#d8fff8" filter="url(#glow)"/>
+</svg>
