@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050912">
+  <meta name="description" content="AeroWise — an immersive air intelligence experience for clearer everyday decisions.">
+  <title>AeroWise — Air Intelligence OS</title>
+  <link rel="preconnect" href="https://air-quality-api.open-meteo.com">
+  <link rel="preconnect" href="https://geocoding-api.open-meteo.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/scene.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20.5 3.5C11 3.5 5 6.6 5 13.2a5.3 5.3 0 0 0 5.4 5.3c6.6 0 9.6-6 10.1-15Z"/><path d="M3 21c3.4-5.1 7.3-8.4 13-11"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M20 16.2a4.4 4.4 0 0 0-1.4-8.6 6.5 6.5 0 0 0-12.5 1.9A3.5 3.5 0 0 0 6.5 17H19"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 8.7c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.7 4.7 0 0 1 12 6.3a4.7 4.7 0 0 1 8.8 2.4Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="i-bus" viewBox="0 0 24 24"><path d="M5 17h14M5 7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v12H5V7Z"/><path d="M5 11h14M8 21v-2m8 2v-2M8 8h.01M16 8h.01"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h13a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M4 16h7a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z"/><path d="m19 14 1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-35 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(35 12 12)"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.3 15.4A8.7 8.7 0 0 1 8.6 3.7 8.7 8.7 0 1 0 20.3 15.4Z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+    <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 8c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 13c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 18c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></symbol>
+  </svg>
+
+  <div class="scroll-progress" id="scroll-progress"></div>
+  <div class="noise-overlay" aria-hidden="true"></div>
+  <div class="intro-loader" id="intro-loader" aria-label="Loading AeroWise experience">
+    <div class="intro-core"><span class="intro-ring"></span><span class="intro-dot"></span></div>
+    <div class="intro-wordmark">AEROWISE <span>ENVIRONMENTAL INTELLIGENCE</span></div>
+    <div class="intro-line"><i></i></div>
+    <button type="button" id="skip-intro">SKIP INTRO <span>↗</span></button>
+  </div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Mobile navigation" aria-hidden="true" inert>
+    <a class="brand" href="#overview"><span class="brand-mark"><svg class="icon"><use href="#i-leaf"/></svg></span><span class="brand-copy"><strong>AeroWise</strong><small>AIR INTELLIGENCE OS</small></span></a>
+    <button type="button" class="sidebar-close icon-button" id="sidebar-close" aria-label="Close navigation"><svg class="icon"><use href="#i-close"/></svg></button>
+    <nav class="mobile-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#overview"><span>01</span> Planet</a>
+      <a class="nav-link" href="#air-intelligence"><span>02</span> Air intelligence</a>
+      <a class="nav-link" href="#forecast"><span>03</span> Forecast</a>
+      <a class="nav-link" href="#daily-plan"><span>04</span> Daily protocol</a>
+      <a class="nav-link" href="#impact-studio"><span>05</span> Impact studio</a>
+    </nav>
+    <div class="sidebar-footer"><span class="live-dot"></span> YOUR AIR, IN CONTEXT</div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#overview" aria-label="AeroWise home">
+        <span class="brand-mark"><svg class="icon"><use href="#i-orbit"/></svg></span>
+        <span class="brand-copy"><strong>AeroWise<span class="brand-period">.</span></strong><small>ENVIRONMENTAL INTELLIGENCE</small></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview">Planet</a>
+        <a class="nav-link" href="#air-intelligence">Air intelligence</a>
+        <a class="nav-link" href="#forecast">Forecast</a>
+        <a class="nav-link" href="#daily-plan">Daily protocol</a>
+        <a class="nav-link" href="#impact-studio">Impact studio</a>
+      </nav>
+      <div class="topbar-right">
+        <span class="data-status"><i></i><span id="data-status-text" role="status" aria-live="polite" aria-atomic="true">Connecting to forecast</span></span>
+        <button class="icon-button refresh-button" id="refresh-button" aria-label="Refresh air quality" aria-busy="false" title="Refresh air quality"><svg class="icon"><use href="#i-refresh"/></svg></button>
+        <button type="button" class="icon-button mobile-menu" id="menu-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </header>
+
+    <main class="main-content" id="main-content" tabindex="-1">
+      <section class="hero-stage" id="overview" aria-label="AeroWise 3D planet and local air overview">
+        <div class="hero-gridlines" aria-hidden="true"></div>
+        <div class="planet-viewport" id="planet-viewport" aria-label="Interactive three-dimensional Earth">
+          <canvas id="star-canvas" aria-hidden="true"></canvas>
+          <canvas id="earth-canvas" tabindex="0" aria-label="Interactive 3D Earth. Drag to rotate, or choose a city marker. Use arrow keys to rotate."></canvas>
+          <div class="earth-fallback" aria-hidden="true"><div class="fallback-continent continent-a"></div><div class="fallback-continent continent-b"></div><div class="fallback-continent continent-c"></div><div class="fallback-grid"></div><div class="fallback-halo"></div></div>
+          <div class="orbit-ring orbit-ring-a" aria-hidden="true"></div><div class="orbit-ring orbit-ring-b" aria-hidden="true"></div><div class="orbit-ring orbit-ring-c" aria-hidden="true"></div>
+          <div class="planet-labels" id="planet-labels" aria-label="Choose a city on the planet"></div>
+          <div class="planet-crosshair" aria-hidden="true"><i></i><b></b></div>
+          <div class="planet-id"><span class="planet-id-line"></span><div><small>PLANETARY VIEW / 01</small><strong>EARTH SYSTEM</strong></div></div>
+          <div class="planet-hint"><span class="mouse-glyph">↔</span><span>DRAG TO ORBIT</span></div>
+          <div class="planet-status"><span class="status-square"></span><span>ORBITAL RENDER</span><span class="status-divider">/</span><span id="render-status">INITIALIZING</span></div>
+        </div>
+
+        <div class="hero-content">
+          <div class="hero-kicker"><span class="kicker-index" id="today-date">FIELD NOTE 001</span><span class="kicker-line"></span><span>THE ATMOSPHERE IS ALIVE</span></div>
+          <h1>The air you breathe.<br><em>The future you shape.</em></h1>
+          <p class="hero-description">A living view of the atmosphere around you. Understand the signal, find a better window, and make a small choice that moves your day in the right direction.</p>
+          <form id="location-form" class="location-control hero-location">
+            <label for="location-input">SELECT YOUR COORDINATES</label>
+            <div class="location-input-wrap">
+              <svg class="icon"><use href="#i-pin"/></svg>
+              <input id="location-input" name="location" value="New Delhi" placeholder="Search a city" autocomplete="off" maxlength="120" minlength="2" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" aria-busy="false" aria-label="Search a city">
+              <button type="submit" aria-label="Search location"><svg class="icon"><use href="#i-arrow"/></svg></button>
+            </div>
+            <div class="search-results" id="search-results" role="listbox" aria-label="City search results" hidden></div>
+          </form>
+          <div class="hero-actions">
+            <button class="primary-button" id="analyze-air" type="button">Analyze my air <svg class="icon"><use href="#i-arrow"/></svg></button>
+            <button class="text-button" id="explore-planet" type="button"><span class="play-orbit">↗</span> Explore the planet</button>
+          </div>
+          <div class="hero-footnote"><span class="live-dot"></span><span>MODELED ATMOSPHERIC DATA</span><span class="footnote-separator">·</span><span id="hero-update">AWAITING FIRST SIGNAL</span></div>
+        </div>
+
+        <div class="hero-data-float hero-data-float-a">
+          <span class="float-label">LOCAL AIR INDEX <i class="live-dot"></i></span>
+          <div class="float-main"><strong id="hero-aqi-value">—</strong><span id="hero-aqi-scale">U.S. AQI</span></div>
+          <div class="float-track"><i id="hero-aqi-track"></i></div>
+          <small id="hero-aqi-status">WAITING FOR DATA</small>
+        </div>
+        <div class="hero-data-float hero-data-float-b">
+          <span class="float-label">FINE PARTICLES <span class="float-code">PM2.5</span></span>
+          <div class="float-main"><strong id="hero-pm-value">—</strong><span>µg/m³</span></div>
+          <small>MODELED CONCENTRATION</small>
+        </div>
+        <div class="hero-coordinate"><span>LAT</span><strong id="hero-lat">28.6139° N</strong><span class="coord-gap">LON</span><strong id="hero-lon">77.2090° E</strong></div>
+        <div class="hero-bottomline"><span>01 — OBSERVE</span><span>02 — UNDERSTAND</span><span>03 — ACT WITH INTENTION</span><span class="hero-bottom-right">SCROLL TO EXPLORE <b>↓</b></span></div>
+      </section>
+
+      <section class="section-shell intelligence-section" id="air-intelligence" aria-labelledby="air-title">
+        <div class="section-heading section-heading-wide">
+          <div><p class="eyebrow"><span>02</span> SIGNAL / CURRENT CONDITIONS</p><h2 id="air-title">The atmosphere, <em>quantified.</em></h2></div>
+          <div class="section-aside"><span class="signal-mark"><svg class="icon"><use href="#i-activity"/></svg></span><p>Numbers with context.<br><strong>Not just another dashboard.</strong></p></div>
+        </div>
+        <div class="intelligence-layout">
+          <article class="air-card panel">
+            <div class="air-card-top">
+              <div>
+                <div class="live-label"><span class="live-dot"></span><span>LOCAL AIR SNAPSHOT</span><span class="source-tag" id="aqi-scale">U.S. AQI</span></div>
+                <h2 id="air-headline">Checking your air…</h2>
+                <p id="air-summary">Getting the latest modeled forecast for your area.</p>
+              </div>
+              <div class="aqi-badge" id="aqi-badge" aria-label="Air quality index">
+                <div class="aqi-ring"><div class="aqi-ring-inner"><span class="aqi-caption">AQI</span><strong id="aqi-value">—</strong><span class="aqi-unit">INDEX</span></div></div>
+              </div>
+            </div>
+            <div class="air-card-divider"><span>ATMOSPHERIC READOUT</span><i></i><small id="hero-city">NEW DELHI / INDIA</small></div>
+            <div class="air-metrics">
+              <div class="pollutant"><span class="pollutant-icon pm-icon">PM</span><div><small>Fine particles</small><strong><span id="pm-value">—</span> <i>µg/m³</i></strong></div><span class="pollutant-name">PM2.5</span></div>
+              <div class="pollutant"><span class="pollutant-icon wind-icon"><svg class="icon"><use href="#i-wind"/></svg></span><div><small>Cleaner window</small><strong id="clean-window">Finding it…</strong></div><span class="pollutant-name">NEXT 12 HRS</span></div>
+              <div class="pollutant extra-pollutant"><span class="pollutant-icon pm10-icon">PM</span><div><small>Coarse particles</small><strong><span id="pm10-value">—</span> <i>µg/m³</i></strong></div><span class="pollutant-name">PM10</span></div>
+              <div class="pollutant extra-pollutant"><span class="pollutant-icon ozone-icon">O₃</span><div><small>Ozone</small><strong><span id="ozone-value">—</span> <i>µg/m³</i></strong></div><span class="pollutant-name">O₃</span></div>
+              <div class="pollutant extra-pollutant"><span class="pollutant-icon no2-icon">NO₂</span><div><small>Nitrogen dioxide</small><strong><span id="no2-value">—</span> <i>µg/m³</i></strong></div><span class="pollutant-name">NO₂</span></div>
+            </div>
+          </article>
+          <article class="today-card panel">
+            <div class="today-card-bg"></div>
+            <div class="today-top"><span class="today-icon"><svg class="icon"><use href="#i-spark"/></svg></span><span>YOUR DAY / TRANSLATED</span></div>
+            <h2 id="day-guidance">A plan is taking shape.</h2>
+            <p id="day-guidance-copy">Your recommendations will use the local forecast and the routine you choose.</p>
+            <a href="#daily-plan" class="text-link">Open my daily protocol <svg class="icon"><use href="#i-chevron"/></svg></a>
+            <div class="today-wave" aria-hidden="true"><svg viewBox="0 0 300 80" preserveAspectRatio="none"><path d="M0 48 C32 44 42 13 78 27 S125 65 157 42 S201 8 230 29 S272 56 300 14"/><path d="M0 58 C32 54 42 23 78 37 S125 75 157 52 S201 18 230 39 S272 66 300 24"/></svg></div>
+            <div class="today-footer"><span class="tiny-beacon"></span> FORECAST-ALIGNED, NOT A GUARANTEE</div>
+          </article>
+        </div>
+        <div class="signal-strip">
+          <div><span class="signal-number">01</span><span class="signal-title">MODELLED, NOT MEASURED</span><small>Forecasts can differ from street-level monitor readings.</small></div>
+          <div><span class="signal-number">02</span><span class="signal-title">SCALE-AWARE</span><small>AQI is an index; pollutant values use their own units.</small></div>
+          <div><span class="signal-number">03</span><span class="signal-title">ACTION OVER ALARM</span><small>Use the signal to plan flexibly, not as a diagnosis.</small></div>
+        </div>
+      </section>
+
+      <section class="section-shell forecast-section" id="forecast" aria-labelledby="forecast-title">
+        <div class="section-heading section-heading-wide">
+          <div><p class="eyebrow"><span>03</span> TEMPORAL MODEL / NEXT HOURS</p><h2 id="forecast-title">Find the <em>clearer window.</em></h2></div>
+          <div class="chart-legend"><span><i class="legend-dot"></i><span id="chart-legend-label">U.S. AQI</span></span><small>12-HOUR MODEL</small></div>
+        </div>
+        <div class="forecast-console panel">
+          <div class="forecast-console-top"><div><span class="console-overline">PROJECTED AIR QUALITY</span><strong id="forecast-city-title">NEW DELHI / INDIA</strong></div><div class="forecast-console-right"><span class="forecast-live-mark"><i></i> <span id="forecast-state">MODEL READY</span></span><span class="console-time" id="chart-updated">—</span></div></div>
+          <div class="chart-wrap" id="chart-wrap"><svg class="forecast-chart" id="forecast-chart" viewBox="0 0 900 190" preserveAspectRatio="none" role="group" aria-label="Hourly air quality forecast chart"></svg><div class="chart-tooltip" id="chart-tooltip" role="status" aria-live="polite" hidden></div></div>
+          <div class="chart-ticks" id="chart-ticks"><span>Now</span><span>—</span><span>—</span><span>—</span><span>—</span><span>—</span></div>
+          <div class="chart-footnote"><svg class="icon"><use href="#i-info"/></svg><span>Forecast values are model estimates, not guarantees or official alerts.</span><span class="chart-updated" id="chart-data-note">OPEN-METEO / AIR QUALITY</span></div>
+        </div>
+        <div class="forecast-callout"><div class="forecast-callout-icon"><svg class="icon"><use href="#i-target"/></svg></div><div><span>LOWEST VALUE IN THE DISPLAYED WINDOW</span><strong id="forecast-best-label">Searching the next 12 hours…</strong><small>Lower than nearby forecast hours does not automatically mean safe for everyone.</small></div><a href="#daily-plan" class="text-link">Use this in my plan <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+      </section>
+
+      <section class="section-shell protocol-section" id="daily-plan" aria-labelledby="protocol-title">
+        <div class="section-heading section-heading-wide">
+          <div><p class="eyebrow"><span>04</span> HUMAN CONTEXT / PERSONAL PLAN</p><h2 id="protocol-title">Your daily <em>air protocol.</em></h2></div>
+          <button class="quiet-button" id="personalize-open">Tune to my routine <svg class="icon"><use href="#i-sliders"/></svg></button>
+        </div>
+        <div class="protocol-intro"><span class="protocol-rule"></span><p>Good decisions are personal. Your suggestions adapt to the current model, your household, and the way you move through the day.</p></div>
+        <div class="recommendation-grid" id="recommendation-grid" aria-live="polite"></div>
+        <div class="protocol-progress"><div><span class="progress-overline">TODAY'S SMALL WINS</span><strong><span id="action-progress">0</span><span class="progress-divider">/</span>3 completed</strong></div><div class="progress-track" id="action-progress-track" role="progressbar" aria-label="Daily actions completed" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><i id="action-progress-bar"></i></div><span id="action-progress-copy">Start with one action that fits your day.</span></div>
+      </section>
+
+      <section class="section-shell home-section" id="home-air" aria-labelledby="home-title">
+        <div class="section-heading section-heading-wide">
+          <div><p class="eyebrow"><span>05</span> INDOOR ENVIRONMENT / CONCEPT LAB</p><h2 id="home-title">Build a cleaner-air <em>corner.</em></h2></div>
+          <div class="concept-tag"><span></span> INTERACTIVE ROOM MODEL</div>
+        </div>
+        <div class="home-lab panel">
+          <div class="room-visual-wrap">
+            <div class="room-scene" id="room-scene" aria-label="Conceptual 3D indoor room illustration">
+              <div class="room-back-wall"><div class="room-window"><div class="window-glass"><span></span><i></i></div><div class="window-frame"></div><div class="window-sill"></div></div><div class="wall-art"><span></span><i></i></div><div class="room-shelf"><i></i><i></i><i></i></div></div>
+              <div class="room-side-wall"></div><div class="room-floor"></div>
+              <div class="room-plant"><i></i><i></i><i></i><b></b></div>
+              <div class="room-desk"><div class="desk-top"></div><div class="desk-leg desk-leg-a"></div><div class="desk-leg desk-leg-b"></div><div class="desk-lamp"><i></i><b></b></div></div>
+              <div class="room-purifier" id="room-purifier"><div class="purifier-glow"></div><div class="purifier-body"><i></i><i></i><i></i><b></b></div><span>HEPA / CONCEPT</span></div>
+              <div class="airflow airflow-one"></div><div class="airflow airflow-two"></div><div class="airflow airflow-three"></div>
+              <div class="room-label room-label-window"><span></span> VENTILATION</div><div class="room-label room-label-air"><span></span> AIRFLOW PATH</div>
+            </div>
+            <div class="room-caption"><span>FIG 01 / INDOOR AIR CONCEPT</span><span>ILLUSTRATIVE · NO INDOOR SENSOR CONNECTED</span></div>
+          </div>
+          <div class="room-controls">
+            <span class="section-kicker">SMALL CONTROLS, REAL CONTEXT</span><h3>Change the room state.</h3><p class="room-description">The scene is a concept model, not a measurement. Use the controls to see how your routine changes the general advice.</p>
+            <div class="room-control-row"><div class="room-control-copy"><span class="control-icon"><svg class="icon"><use href="#i-wind"/></svg></span><div><strong>Window / ventilation</strong><small id="room-vent-copy">Closed during poor outdoor-air periods</small></div></div><button class="toggle-switch" id="vent-toggle" type="button" aria-pressed="false"><span></span><b id="vent-toggle-label">CLOSED</b></button></div>
+            <div class="room-control-row"><div class="room-control-copy"><span class="control-icon"><svg class="icon"><use href="#i-waves"/></svg></span><div><strong>Air purifier</strong><small id="room-purifier-copy">No purifier selected in your routine</small></div></div><button class="toggle-switch" id="purifier-toggle" type="button" aria-pressed="false"><span></span><b id="purifier-toggle-label">OFF</b></button></div>
+            <div class="room-advice" id="room-advice"><span class="advice-indicator"></span><div><strong>Current room guidance</strong><p>Use exhaust ventilation during cooking. When outdoor air is poor, consider limiting outside-air intake if it is safe and comfortable.</p></div></div>
+            <div class="tip-list" id="home-tips"></div>
+            <button class="outline-button" id="more-home-tips">Show more home tips <svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-shell choices-section" id="better-choices" aria-labelledby="choices-title">
+        <div class="section-heading section-heading-wide"><div><p class="eyebrow"><span>06</span> DAILY MOBILITY / LOWER EMISSIONS</p><h2 id="choices-title">One trip. <em>Another possibility.</em></h2></div><div class="section-aside"><span class="signal-mark"><svg class="icon"><use href="#i-bus"/></svg></span><p>Choose what works.<br><strong>Progress isn't perfection.</strong></p></div></div>
+        <div class="choice-card panel"><div class="choice-graphic"><div class="choice-orbit"></div><div class="route-node node-a"></div><div class="route-node node-b"></div><div class="route-path"></div><svg viewBox="0 0 160 100" aria-hidden="true"><path d="M19 64h10l7-20h45l15 20h12a7 7 0 0 1 7 7v8H19Z"/><path d="M41 44 34 64h52L71 44Z"/><circle cx="40" cy="80" r="8"/><circle cx="94" cy="80" r="8"/></svg><span>ROUTE POSSIBILITY / 01</span></div><div class="choice-content"><div class="today-top"><span class="today-icon"><svg class="icon"><use href="#i-bus"/></svg></span><span>LOWER-EMISSION SWAP</span></div><h3 id="swap-title">Try a shared ride or transit.</h3><p id="swap-copy">A simple option to compare for your next short trip.</p><div class="impact-note"><span class="impact-check"><svg class="icon"><use href="#i-check"/></svg></span><span id="impact-copy">Your direct impact: one less solo-car trip, if this swap works for you.</span></div><button class="outline-button" id="swap-button">Add this to my plan <svg class="icon"><use href="#i-arrow"/></svg></button></div></div>
+      </section>
+
+      <section class="section-shell impact-section" id="impact-studio" aria-labelledby="impact-title">
+        <div class="section-heading section-heading-wide"><div><p class="eyebrow"><span>07</span> PERSONAL IMPACT / SCENARIO EXPLORER</p><h2 id="impact-title">Small shifts, <em>visible impact.</em></h2></div><div class="concept-tag"><span></span> ESTIMATE / NOT A MEASUREMENT</div></div>
+        <div class="impact-studio panel">
+          <div class="impact-studio-copy"><span class="impact-studio-icon"><svg class="icon"><use href="#i-leaf"/></svg></span><h3>What if one trip changed?</h3><p>Compare a usual solo-car trip with an alternative. The result is an illustrative emissions estimate—not a prediction of local AQI change.</p><div class="impact-big-number"><strong id="impact-result-value">—</strong><span id="impact-result-unit">kg CO₂e estimated avoided</span></div><div class="impact-result-bar"><i id="impact-result-bar"></i></div><small id="impact-result-copy">Enter a distance and choose a travel alternative to model a scenario.</small></div>
+          <form class="impact-form" id="impact-form">
+            <label>Trip distance <span>one-way, km</span><div class="field-with-unit"><input type="number" id="trip-distance" min="0.1" max="1000" step="0.1" value="8" required><span>KM</span></div></label>
+            <label>Usual trip <select id="trip-before"><option value="solo-car">Solo petrol car</option><option value="carpool">Carpool</option><option value="transit">Bus / public transit</option><option value="bicycle">Bicycle</option><option value="walk">Walk</option></select></label>
+            <label>Alternative <select id="trip-after"><option value="transit">Bus / public transit</option><option value="carpool">Carpool</option><option value="bicycle">Bicycle</option><option value="walk">Walk</option><option value="solo-car">Solo petrol car</option></select></label>
+            <label>Trips per week <select id="trip-frequency"><option value="1">1 trip</option><option value="3">3 trips</option><option value="5" selected>5 trips</option><option value="10">10 trips</option></select></label>
+            <button class="primary-button" type="submit">Calculate scenario <svg class="icon"><use href="#i-arrow"/></svg></button>
+            <small class="impact-method">Illustrative default factors are used for comparison only. Actual emissions vary by vehicle, occupancy, fuel, and local transit system.</small>
+          </form>
+        </div>
+        <div class="action-checklist"><div><span class="section-kicker">ACTIONS, NOT PERFECTION</span><h3>Three small wins for today.</h3></div><div class="action-items"><label class="action-item"><input class="impact-action" type="checkbox" value="timing"/><span class="custom-check"><svg class="icon"><use href="#i-check"/></svg></span><span><strong>Time one outdoor plan</strong><small>Use the available hourly trend.</small></span></label><label class="action-item"><input class="impact-action" type="checkbox" value="indoor"/><span class="custom-check"><svg class="icon"><use href="#i-check"/></svg></span><span><strong>Reset one room</strong><small>Reduce indoor smoke and improve habits.</small></span></label><label class="action-item"><input class="impact-action" type="checkbox" value="trip"/><span class="custom-check"><svg class="icon"><use href="#i-check"/></svg></span><span><strong>Compare one trip</strong><small>Choose a realistic lower-emission option.</small></span></label></div></div>
+      </section>
+
+      <section class="section-shell community-section" id="community">
+        <div class="community-panel"><div class="community-copy"><p class="eyebrow"><span>08</span> COMMUNITY / SHARED SIGNAL</p><h2>Clarity travels <em>further together.</em></h2><p>Share a practical air update with a family, a campus, or your building. One informed plan can help people stay flexible.</p><button class="community-share" id="share-update"><svg class="icon"><use href="#i-arrow"/></svg> Share today's air update</button></div><div class="community-actions"><div class="community-action"><span>01</span><div><strong>Coordinate a shared trip</strong><small>Ask a neighbor about a school or work carpool.</small></div></div><div class="community-action"><span>02</span><div><strong>Check the group plan</strong><small>See whether your school or building has an air-quality routine.</small></div></div><div class="community-action"><span>03</span><div><strong>Pass on the timing</strong><small>Share a lower forecast window, with context.</small></div></div></div><span class="community-orbit orbit-one"></span><span class="community-orbit orbit-two"></span></div>
+      </section>
+
+      <section class="section-shell assistant-section" id="assistant" aria-labelledby="assistant-title">
+        <div class="assistant-panel">
+          <div class="assistant-intro"><div class="assistant-mark"><svg class="icon"><use href="#i-spark"/></svg></div><div><p class="eyebrow">09 / ASK THE SYSTEM</p><h2 id="assistant-title">A little intelligence, <em>when you need it.</em></h2><p>Ask a practical question. Answers use available forecast context and your selected routine.</p></div></div>
+          <div class="assistant-suggested"><button class="prompt-chip" type="button" data-question="Is this a good time to go running?">Good time to run?</button><button class="prompt-chip" type="button" data-question="How can I improve the air in my room?">Improve my room</button><button class="prompt-chip" type="button" data-question="What does PM2.5 mean?">Explain PM2.5</button><button class="prompt-chip" type="button" data-question="How can I commute with fewer emissions?">Lower-emission commute</button></div>
+          <form id="assistant-form" class="assistant-form"><label class="sr-only" for="assistant-question">Ask AeroWise a question</label><span class="assistant-input-icon"><svg class="icon"><use href="#i-spark"/></svg></span><input id="assistant-question" maxlength="800" placeholder="Ask about your air, home, or daily routine…" autocomplete="off"><button type="submit"><span>Ask AeroWise</span><svg class="icon"><use href="#i-send"/></svg></button></form>
+          <div class="assistant-answer" id="assistant-answer" aria-live="polite" hidden></div>
+          <div class="assistant-disclaimer"><span><i></i> CONTEXT-AWARE GUIDANCE</span><span>Not a medical device or official alert service.</span></div>
+        </div>
+      </section>
+
+      <footer class="page-footer"><a class="footer-brand" href="#overview"><span class="brand-mark"><svg class="icon"><use href="#i-orbit"/></svg></span><strong>AeroWise<span>.</span></strong></a><span>Air quality by <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noreferrer">Open-Meteo</a> · City search by <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noreferrer">Geocoding</a></span><span>DESIGNED FOR A MORE INFORMED DAY <b>↗</b></span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="preferences-modal" hidden><section class="preferences-modal" role="dialog" aria-modal="true" aria-labelledby="preferences-title"><button type="button" class="modal-close icon-button" id="modal-close" aria-label="Close preferences"><svg class="icon"><use href="#i-close"/></svg></button><span class="modal-mark"><svg class="icon"><use href="#i-heart"/></svg></span><span class="section-kicker">YOUR ROUTINE / YOUR CHOICE</span><h2 id="preferences-title">Make your plan yours.</h2><p>Choose what matters at home so your suggestions feel useful, not generic.</p><form id="preferences-form" class="preferences-form"><label>Who should we keep in mind?<select id="household-select"><option value="general household">My household</option><option value="household with children">Children at home</option><option value="household with an older adult">An older adult at home</option><option value="household with someone sensitive to air quality">Someone sensitive to air quality</option></select></label><label>What does your usual day look like?<select id="routine-select"><option value="mixed routine">A bit of everything</option><option value="school or campus commute">School or campus commute</option><option value="office commute by car">Office commute by car</option><option value="mostly walking or cycling">Mostly walking or cycling</option><option value="mostly indoors at home">Mostly indoors at home</option></select></label><label class="checkbox-row"><input id="purifier-select" type="checkbox"><span>We have a HEPA air purifier</span></label><button type="submit" class="primary-button">Save my routine <svg class="icon"><use href="#i-arrow"/></svg></button></form></section></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

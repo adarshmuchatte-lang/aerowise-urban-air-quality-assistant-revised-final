@@ -1,0 +1,17 @@
+{
+  "name": "aerowise-air-intelligence-os",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A cinematic, interactive WebGL air-quality assistant with location-aware forecast and practical daily recommendations.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node --check public/app.js && node --check public/scene.js && node --check public/scene-math.mjs && node --check public/air-core.mjs && node --check public/air-api.mjs && node --check test/core.test.js && node --check test/air-api.test.js && node --check test/server.test.js && node --check test/scene-math.test.js && node --check test/vercel-functions.test.js && node --check api/advice.mjs && node --check api/health.mjs && node --check scripts/check-size.mjs",
+    "test": "node --test",
+    "size-check": "node scripts/check-size.mjs",
+    "verify": "npm run check && npm test && npm run size-check"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
