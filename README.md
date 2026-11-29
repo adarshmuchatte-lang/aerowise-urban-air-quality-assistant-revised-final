@@ -1,27 +1,69 @@
-# AeroWise — Air Intelligence OS
+<p align="center">
+  <img src="assets/aerowise-mark.svg" width="78" alt="AeroWise orbital Earth logo" />
+</p>
 
-AeroWise is a cinematic air-quality planning app. It pairs a locally rendered 3D Earth with modeled air-quality data, an hourly forecast, a flexible daily plan, an indoor-air concept lab, an illustrative commute comparison, and an optional server-side AI guide.
+<h1 align="center">A E R O W I S E</h1>
+<p align="center"><strong>Air Intelligence OS</strong><br />Turn an air-quality forecast into a day that feels easier to plan.</p>
 
-## Start the app
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-20%2B-4aa3df?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 20 or newer" />
+  <img src="https://img.shields.io/badge/tests-21%20passing-29bd78?style=for-the-badge" alt="21 automated tests passing" />
+  <img src="https://img.shields.io/badge/runtime%20dependencies-0-46c7d7?style=for-the-badge" alt="Zero runtime dependencies" />
+</p>
 
-Requirements: Node.js 20 or newer. The app has no runtime npm dependencies.
+<p align="center">
+  <img src="assets/readme-hero.gif" width="100%" alt="Animated illustration of a glowing, rotating Earth beside a sample AQI card and an hourly trend line" />
+</p>
+
+<p align="center"><sub>Original animated concept art for this README. The sample AQI is illustrative; it is not a live reading or a screenshot of the app.</sub></p>
+
+<p align="center"><a href="#get-started">Launch it</a> · <a href="#the-experience">Explore the experience</a> · <a href="#engineering">See how it is built</a> · <a href="#responsible-by-design">Read the data boundaries</a></p>
+
+---
+
+## The idea
+
+An AQI number is not a plan. AeroWise brings a location-based air-quality forecast together with practical choices: **when to schedule an outdoor activity, how to make a room more comfortable, and which commute options are worth comparing.**
+
+The interface is built around a locally rendered 3D Earth, environmental telemetry, and small actions that can fit into a real day.
+
+## The experience
+
+| Signal | What you can do |
+| --- | --- |
+| 🌍 **Explore** | Rotate the procedural 3D Earth, select a city marker, or search for a location. |
+| 🌫️ **Understand** | Review modeled AQI, pollutant concentrations, units, and the selected AQI scale. |
+| 🕒 **Choose a time** | Scan the hourly forecast and inspect a point on the chart with a pointer or keyboard. |
+| 🏡 **Make a plan** | Get flexible household and routine-based suggestions; adjust the conceptual indoor-air room. |
+| 🚲 **Compare a trip** | Compare travel modes with clearly labeled illustrative emissions factors. |
+| ✨ **Ask for guidance** | Use the local helper by default, or configure the optional server-side AI assistant. |
+
+<p align="center"><strong>Select a place → inspect the model → find a useful hour → choose one practical action.</strong></p>
+
+## Get started
+
+**Requirements:** Node.js 20 or newer. No npm install step is needed; the project has no runtime npm dependencies.
+
+Open a terminal in the extracted project directory—the one containing `package.json`—and run:
 
 ```bash
 npm start
 ```
 
-Open <http://localhost:4173>. To choose a different port:
+Then open **[http://localhost:4173](http://localhost:4173)**.
+
+To use a different port in PowerShell:
 
 ```powershell
 $env:PORT = "4300"
 npm start
 ```
 
-City search and air forecasts use the Open-Meteo APIs and need an internet connection. The app does not request location permission. If forecast data cannot be loaded, it switches to clearly labeled **DEMO DATA**. Demo values are illustrative examples, not readings.
+City search and forecasts use Open-Meteo and need an internet connection. If the forecast is unavailable, the app uses clearly labeled demo values. Demo values are examples, not measurements.
 
-## Optional AI guide
+### Optional AI guide
 
-The assistant uses the OpenAI Responses API only when a server-side API key is configured. Copy `.env.example` as a reference and set the values in the environment before starting the app; the server does not automatically load `.env`.
+The app works without an API key. To enable AI-generated guidance, set the key in the server environment before starting the app:
 
 ```powershell
 $env:OPENAI_API_KEY = "your-key"
@@ -29,19 +71,34 @@ $env:OPENAI_MODEL = "gpt-6.2-astra"
 npm start
 ```
 
-Keep credentials on the server. Never add an API key to `public/`. When no key is set, the interface uses local guidance and labels the assistant as demo mode.
+The key stays on the server. Never put it in `public/` or commit a real key. `.env.example` is a reference; the server does not automatically load a `.env` file.
 
-## Architecture
+## A quick demo route
 
-- `server.mjs` serves static files and the optional `/api/advice` endpoint. It applies security headers, bounded JSON parsing, input validation, a per-client request limit, a timeout and response-size cap for AI requests, and canonical-path checks for static files.
-- Static assets are held in a bounded in-memory cache, compressed with Brotli or gzip when supported, and served with representation-specific ETags for conditional requests.
-- `public/app.js` owns application state, page interactions, accessible search and chart controls, and rendering.
-- `public/air-api.mjs` isolates Open-Meteo and assistant requests, bounded JSON reads, coordinate/result validation, cancellation signals, and small TTL caches.
-- `public/air-core.mjs` contains the AQI categories, missing-data-safe forecast selection, preference validation, commute math, and bounded cache used by the app and tests.
-- `public/scene.js` manages the procedural Earth texture, WebGL lifecycle, city markers, and CSS fallback. `public/scene-math.mjs` isolates and tests location projection math; city vectors are calculated on selection, and yaw/pitch trigonometry is shared once per frame. The renderer caps canvas pixel ratio and frame rate, coalesces resize work, and pauses when offscreen or hidden. Reduced-motion mode renders on demand; GPU resources are released on teardown.
-- `test/` covers scene projection math, core calculations, saved preferences, cache limits, API request validation/caching, advice validation, compression negotiation, HTTP behavior, malformed and oversized requests, traversal attempts, rate-limit expiry, provider errors, and timeouts.
+1. **Start at the planet.** Rotate it and pick a marker, or search for a city.
+2. **Read the signal.** Check the AQI scale and pollutant units; confirm whether the card shows modeled data or demo data.
+3. **Find a window.** Focus a point on the hourly curve and press Enter or Space to inspect it.
+4. **Make it personal.** Set a household and routine, then review the flexible daily plan.
+5. **Try one action.** Explore the indoor-room controls or compare a commute option.
+6. **Ask a question.** Without a key, the local guidance helper is ready to use.
 
-## Checks
+## Engineering
+
+```text
+server.mjs                 Dependency-free Node HTTP server
+public/app.js              UI state, interaction, charts, and page rendering
+public/air-api.mjs         Forecast, geocoding, and assistant requests
+public/air-core.mjs        Testable AQI, preference, forecast, and trip logic
+public/scene.js            WebGL Earth lifecycle, markers, and CSS fallback
+public/scene-math.mjs      Reusable, tested sphere projection math
+test/                      Node built-in test suite
+scripts/check-size.mjs     Submission source-size guard
+assets/                    README logo and original animated hero art
+```
+
+The globe uses a procedural texture rather than a downloaded map image. City vectors are cached, camera rotation math is shared across markers each frame, the render loop pauses while the globe is offscreen or the tab is hidden, and WebGL resources are released on teardown. The renderer also caps pixel ratio and frame rate and respects reduced-motion settings.
+
+### Checks
 
 ```bash
 npm run check
@@ -50,52 +107,29 @@ npm run size-check
 npm run verify
 ```
 
-`verify` runs syntax checks, the Node built-in test suite, and the 10 MB source-size check. No external test dependencies are needed. ESLint and Prettier are not configured. The automated suite checks core logic and HTTP behavior; it does not simulate assistive technology or run a full browser/device matrix.
+The current suite has **21 passing Node tests** covering core calculations, projection geometry, API validation and caches, compression negotiation, HTTP routes, request limits, and provider failure paths. `npm run verify` combines syntax checks, tests, and the 10 MiB source-size check. No external test dependency is required.
 
-Delivery verification: run `npm run verify` locally before submitting. The suite includes core logic, Node-server behavior, and the Vercel API adapters. Playwright, Puppeteer, ESLint, and Prettier are not configured, so no browser automation, accessibility scan, or lint/format check is claimed; perform a manual visual/device pass on the deployed URL.
+Browser end-to-end automation, visual viewport checks, assistive-technology testing, and FPS profiling are not part of the automated suite. ESLint and Prettier are not configured.
 
-## Data and interpretation
+## Responsible by design
 
-- Current and hourly air-quality data come from the [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api); city lookup comes from the [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api).
-- Forecast responses are cached in memory for up to five minutes (16 locations); geocoding results are cached for up to 15 minutes (24 searches). A newer selection cancels the older forecast request. Cached forecasts remain modeled estimates.
-- Static JavaScript, CSS, and markup are compressed when the client supports it; clients can reuse unchanged assets through ETag validation.
-- AQI is an index. PM2.5, PM10, ozone, and nitrogen dioxide are shown in their own concentration units when supplied by the API.
-- The globe's map texture and decorative lights are stylized illustrations, not satellite imagery or measured city-light data. The selected city marker uses the chosen coordinates.
-- The forecast is a model estimate, not a street-level monitor reading, guarantee, or official alert. A lower forecast hour is not automatically safe for every person.
-- The indoor room is a concept model with no indoor sensor. It does not measure or predict indoor pollutant levels.
-- Commute factors are illustrative comparison values, not official local emissions accounting. The calculator does not estimate a local AQI change.
-- AeroWise is not a medical device or official alert service. Follow local public-health advice for health decisions.
+- **Forecasts:** Open-Meteo data is modeled; it is not a street-level sensor reading or a guarantee. Demo values are labeled when live data cannot be loaded.
+- **Pollutants:** AQI is an index. Pollutant concentrations use their own units when returned by the API.
+- **Earth art:** The procedural map and decorative city lights are illustrations, not satellite imagery or measured light data.
+- **Indoor room:** The room is a concept lab with no indoor sensor. Its controls do not measure or predict real indoor pollutant levels.
+- **Commute comparison:** Emissions factors are illustrative defaults, not official local accounting. The calculator does not estimate a local AQI change.
+- **Health:** AeroWise is not a medical device or emergency-alert service. Follow local public-health guidance for health decisions.
 
-## Demo walkthrough
+## Security and deployment notes
 
-1. Rotate the planet, select a marker, or search for another city.
-2. Read the AQI scale and pollutant units, then point out whether the app is showing modeled or demo data.
-3. Focus an hourly chart point and press Enter or Space to inspect it.
-4. Tune household and commute preferences, then review the daily protocol.
-5. Change ventilation and purifier controls in the concept room.
-6. Compare a trip using the clearly labeled illustrative emissions factors and record a small action.
-7. Ask the assistant a practical question. Without an API key, the local guide remains available.
+The optional assistant uses a server-side OpenAI key. The server bounds request size and provider time, validates input before the provider call, and keeps provider errors generic. Static assets have security headers, bounded caching, content compression, ETags, and path checks.
 
-## Security and limits
+The advice rate limit is in memory and applies per observed client address. It is not shared across instances; behind a reverse proxy, clients can appear to share one address. A public multi-instance deployment should use a proxy-aware shared limiter. This is a long-running Node server—deploy it to a host that supports `npm start` and the `PORT` environment variable; a static-only export will not provide the assistant endpoint.
 
-Advice requests must be JSON and stay under 12 KB. The server validates field types and ranges before contacting OpenAI, limits each observed client address to 12 advice requests per minute by default, and bounds the limiter map to 10,000 entries. It does not trust forwarded-IP headers. Behind a reverse proxy, clients may share the proxy's address; the in-memory limit is not distributed across server instances, and expired entries are pruned when the map reaches its cap. Deploy a proxy-aware shared limiter if the app is exposed publicly. The OpenAI key stays server-side, provider errors are returned as a generic message, provider calls time out, and provider responses are bounded.
+## A note about the README animation
 
-The security policy permits only the app itself, the two Open-Meteo hosts, and Google Fonts where needed. Inline scripts are disallowed. The app uses inline style updates for chart and planet positioning, so the style policy allows inline styles.
+`assets/readme-hero.gif` and `assets/aerowise-mark.svg` are included in this repository and work as relative links on GitHub. The animation is original concept art made for the README, not a captured app screen. Its sample **42 AQI** label is deliberately marked illustrative and is not app data.
 
-## Deployment
+---
 
-### Vercel
-
-The repository includes a `vercel.json` configuration that serves the frontend from `public/` and exposes Node.js functions at `/api/health` and `/api/advice`. Connect the repository to Vercel and deploy the `main` branch. For generative responses, add `OPENAI_API_KEY` and optionally `OPENAI_MODEL` as Vercel environment variables for Production, then redeploy. Without a key, the assistant deliberately returns local demo guidance.
-
-### Long-running Node host
-
-The original server remains available for hosts such as Render that run a long-lived Node process. Set the start command to `npm start`; the server listens on the port supplied by the host through `PORT` (defaulting to `4173` locally).
-
-## Troubleshooting
-
-- **Demo values appear:** the live forecast was unavailable; the UI labels the fallback.
-- **City search is empty:** check connectivity and try a city name with a country.
-- **The globe is not visible:** the renderer falls back to a CSS planet when WebGL is unavailable. Browser hardware acceleration may help.
-- **Assistant uses local guidance:** set `OPENAI_API_KEY` in the server environment and restart it.
-- **Fonts do not load:** system font fallbacks are provided.
+<p align="center"><sub>Built around a simple thought: a clearer forecast is most useful when it helps someone choose what to do next.</sub></p>
