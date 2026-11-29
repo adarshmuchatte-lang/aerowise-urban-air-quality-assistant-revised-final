@@ -682,7 +682,7 @@ function init() {
       $("#location-input").removeAttribute("aria-activedescendant");
     }
   });
-  $(document).addEventListener("click", (event) => {
+  document.addEventListener("click", (event) => {
     if (!event.target.closest(".location-control")) {
       $("#search-results").hidden = true;
       $("#location-input").setAttribute("aria-expanded", "false");
